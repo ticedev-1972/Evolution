@@ -1,0 +1,93 @@
+<!DOCTYPE PATCH  SYSTEM "http://vvvv.org/versions/vvvv33beta13.1.dtd" >
+   <PATCH nodename="C:\Documents and Settings\Alecz\Bureau\Negative\Negative (help).v4p">
+   <BOUNDS height="6000" left="7575" top="1080" type="Window" width="9000">
+   </BOUNDS>
+   <NODE componentmode="InAWindow" id="15" nodename="Renderer (EX9)">
+   <BOUNDS height="0" left="195" top="4545" type="Node" width="0">
+   </BOUNDS>
+   <BOUNDS height="4860" left="1440" top="945" type="Window" width="6120">
+   </BOUNDS>
+   <BOUNDS height="1800" left="195" top="4545" type="Box" width="2400">
+   </BOUNDS>
+   <PIN pinname="Layers" visible="1">
+   </PIN>
+   </NODE>
+   <NODE id="14" nodename="Grid (EX9.Geometry)">
+   <BOUNDS height="0" left="810" top="3330" type="Node" width="0">
+   </BOUNDS>
+   <PIN pinname="Mesh" visible="1">
+   </PIN>
+   </NODE>
+   <NODE id="13" nodename="FileTexture (EX9.Texture)">
+   <BOUNDS height="0" left="5175" top="1485" type="Node" width="0">
+   </BOUNDS>
+   <PIN pinname="Texture Out" visible="1">
+   </PIN>
+   <PIN pinname="Filename" visible="1">
+   </PIN>
+   </NODE>
+   <NODE id="12" nodename="SystemFolder (File)">
+   <BOUNDS height="0" left="5175" top="645" type="Node" width="0">
+   </BOUNDS>
+   <PIN pinname="Output" visible="1">
+   </PIN>
+   <PIN pinname="Do Rescan" slicecount="1" values="0">
+   </PIN>
+   </NODE>
+   <NODE id="11" nodename="Add (String)">
+   <BOUNDS height="0" left="5175" top="1050" type="Node" width="0">
+   </BOUNDS>
+   <PIN pinname="Input 1" visible="1">
+   </PIN>
+   <PIN pinname="Input 2" slicecount="1" values="girlpower\images\wimp.jpg">
+   </PIN>
+   <PIN pinname="Output" visible="1">
+   </PIN>
+   </NODE>
+   <LINK dstnodeid="11" dstpinname="Input 1" srcnodeid="12" srcpinname="Output">
+   </LINK>
+   <LINK dstnodeid="13" dstpinname="Filename" srcnodeid="11" srcpinname="Output">
+   </LINK>
+   <NODE id="10" nodename="UniformScale (Transform)">
+   <BOUNDS height="0" left="1440" top="3360" type="Node" width="0">
+   </BOUNDS>
+   <PIN pinname="Transform Out" visible="1">
+   </PIN>
+   <PIN pinname="XYZ" slicecount="1" values="1">
+   </PIN>
+   </NODE>
+   <NODE componentmode="Hidden" id="9" nodename="Negative.fx">
+   <PIN pinname="Mesh" visible="1">
+   </PIN>
+   <PIN pinname="SceneTexture" visible="1">
+   </PIN>
+   <PIN pinname="Transform" visible="1">
+   </PIN>
+   <BOUNDS height="270" left="210" top="4080" type="Node" width="4320">
+   </BOUNDS>
+   <BOUNDS height="10500" left="4260" top="3375" type="Window" width="19995">
+   </BOUNDS>
+   <BOUNDS left="210" top="4080" type="Box">
+   </BOUNDS>
+   <PIN pinname="Layer" visible="1">
+   </PIN>
+   <PIN pinname="Screen Size XY" visible="1">
+   </PIN>
+   <PIN pinname="Texel Alignment Offset">
+   </PIN>
+   <PIN pinname="Background ">
+   </PIN>
+   <PIN pinname="ClearDepth">
+   </PIN>
+   <PIN pinname="Texture" visible="1">
+   </PIN>
+   </NODE>
+   <LINK dstnodeid="9" dstpinname="Transform" srcnodeid="10" srcpinname="Transform Out">
+   </LINK>
+   <LINK dstnodeid="9" dstpinname="Mesh" srcnodeid="14" srcpinname="Mesh">
+   </LINK>
+   <LINK dstnodeid="15" dstpinname="Layers" srcnodeid="9" srcpinname="Layer">
+   </LINK>
+   <LINK dstnodeid="9" dstpinname="Texture" srcnodeid="13" srcpinname="Texture Out">
+   </LINK>
+   </PATCH>
