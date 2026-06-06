@@ -1,15 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework.GamerServices;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework.Media;
-using Microsoft.Xna.Framework.Net;
-using Microsoft.Xna.Framework.Storage;
 
 using StillDesign;
 using StillDesign.PhysX;
@@ -32,7 +29,7 @@ namespace EvolutionDX
         //Effect _postshader;
         RenderTarget2D _negativetarg;
         SpriteBatch _sprite;
-        DepthStencilBuffer _custombuffer, _defaultbuffer;
+        // DepthStencilBuffer shimbed; using DepthStencilState in MonoGame instead
    public     Material _material;
          Effect _effect;
 
@@ -43,6 +40,7 @@ namespace EvolutionDX
         {         
             Content.RootDirectory = "Content";
             _environment = new Environment(this);
+            this.Exiting += OnExiting;
         }
 
         public Environment Environment
@@ -65,12 +63,10 @@ namespace EvolutionDX
             base.Initialize();
 
             _sprite = new SpriteBatch(this.GraphicsDevice);
-            _negativetarg = new RenderTarget2D(this.GraphicsDevice, 1024, 1024, 0, SurfaceFormat.Color);
-            // only need to create this once per device reset, so in LoadContent()
-            _custombuffer = new DepthStencilBuffer(this.GraphicsDevice, 1024, 1024, DepthFormat.Depth24Stencil8, MultiSampleType.None, 0);
-
-            // store a reference to the default (implicit) buffer so we can set it back later
-            _defaultbuffer = this.GraphicsDevice.DepthStencilBuffer;
+            _negativetarg = new RenderTarget2D(this.GraphicsDevice, 1024, 1024, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.DiscardContents);
+            // DepthStencilBuffer replaced by DepthStencilState in MonoGame; no explicit custom buffer created here.
+            // store a reference to the default DepthStencilState so it can be restored if needed
+            // (MonoGame uses DepthStencilState instead of DepthStencilBuffer)
             _effect = Content .Load <Effect >("MaterialShader30");
 
             _material = new Material(this.Content, GraphicsDevice, _effect);
@@ -102,16 +98,14 @@ namespace EvolutionDX
         {
             // TODO: Unload any non ContentManager content here      
             _environment.UnloadContent();
-            _custombuffer.Dispose();
         }
 
        
 
 
-        protected override void OnExiting(object sender, EventArgs args)
+        private void OnExiting(object sender, EventArgs args)
         {
             _environment.Exit();
-            base.OnExiting(sender, args);
         }
 
 
@@ -134,7 +128,10 @@ namespace EvolutionDX
             KeyboardState states = Keyboard.GetState();
             if (states.IsKeyDown(Keys.F9))
             {
-                _negativetarg.GetTexture().Save("test.png", ImageFileFormat.Png);
+                using (var fs = File.OpenWrite("test.png"))
+            {
+                _negativetarg.SaveAsPng(fs, _negativetarg.Width, _negativetarg.Height);
+            }
             }
             _environment.Update(gameTime);
         }
@@ -158,13 +155,10 @@ namespace EvolutionDX
             this.GraphicsDevice.Clear(Color.Olive);
 
             
-            this.GraphicsDevice.RenderState.DepthBufferEnable = true;
-            this.GraphicsDevice.RenderState.CullMode = CullMode.None;
-            this.GraphicsDevice.RenderState.AlphaBlendEnable = true;
-            this.GraphicsDevice.RenderState.BlendFunction = BlendFunction.Add;
-            //this.GraphicsDevice.RenderState.BlendFactor = Color.Gray;
-            this.GraphicsDevice.RenderState.SourceBlend = Blend.SourceAlpha;
-            this.GraphicsDevice.RenderState.DestinationBlend = Blend.InverseSourceAlpha;
+            // Set common render states using MonoGame APIs
+            this.GraphicsDevice.DepthStencilState = DepthStencilState.Default;
+            this.GraphicsDevice.RasterizerState = new RasterizerState { CullMode = CullMode.None };
+            this.GraphicsDevice.BlendState = BlendState.AlphaBlend;
             
 
             _environment.Draw(gameTime);

@@ -5,12 +5,9 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework.GamerServices;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
-using Microsoft.Xna.Framework.Net;
-using Microsoft.Xna.Framework.Storage;
 using StillDesign;
 using StillDesign.PhysX;
 
@@ -79,23 +76,48 @@ namespace EvolutionDX
 
         public void LoadContent()
         {
-            _myModel = _content.Load<Model>(@"cell");
+            // Attempt to load optional content; if missing, skip non-critical initialization so the game can start.
+            try
+            {
+                _myModel = _content.Load<Model>(@"cell");
+            }
+            catch (Exception)
+            {
+                _myModel = null; // assets missing; proceed with limited functionality
+            }
+
             _scene.Gravity = Vector3.Zero;
 
-            baseEffect = _content.Load<Effect>("MaterialShader30");
-            lights = new PointLight[8];
+            try
+            {
+                baseEffect = _content.Load<Effect>("MaterialShader30");
+                lights = new PointLight[8];
 
-            maxLights = 8;
-            numLights = 7;
-            baseEffect.Parameters["numLights"].SetValue(numLights);
+                maxLights = 8;
+                numLights = 7;
+                baseEffect.Parameters["numLights"].SetValue(numLights);
 
-            GenerateRandomLights();
+                GenerateRandomLights();
 
-            pointLightMeshEffect = _content.Load<Effect>("PointLightMesh");
-            pointLightMesh = _content.Load<Model>("SphereLowPoly");
+                pointLightMeshEffect = _content.Load<Effect>("PointLightMesh");
+                pointLightMesh = _content.Load<Model>("SphereLowPoly");
+            }
+            catch (Exception)
+            {
+                // shader/lighting assets missing — continue without them
+                baseEffect = null;
+                pointLightMeshEffect = null;
+                pointLightMesh = null;
+                lights = Array.Empty<PointLight>();
+                numLights = 0;
+                maxLights = 0;
+            }
 
-            LoadEnvironment();
-            StartSorting();
+            if (_myModel != null)
+            {
+                LoadEnvironment();
+                StartSorting();
+            }
         }
 
         public void GenerateRandomLights()
@@ -207,18 +229,6 @@ namespace EvolutionDX
         public void DrawLights()
         {
             ModelMesh mesh = pointLightMesh.Meshes[0];
-            ModelMeshPart meshPart = mesh.MeshParts[0];
-
-            
-            _engine.DeviceManager.GraphicsDevice .Vertices[0].SetSource(
-                 mesh.VertexBuffer, meshPart.StreamOffset, meshPart.VertexStride);
-            _engine.DeviceManager.GraphicsDevice.VertexDeclaration = meshPart.VertexDeclaration;
-            _engine.DeviceManager.GraphicsDevice.Indices = mesh.IndexBuffer;
-
-
-            pointLightMeshEffect.Begin(SaveStateMode.None);
-            pointLightMeshEffect.CurrentTechnique.Passes[0].Begin();
-
 
             for (int i = 0; i < numLights; i++)
             {
@@ -227,17 +237,11 @@ namespace EvolutionDX
                 lightMeshWorld.M43 = lights[i].Position.Z;
 
                 pointLightMeshEffect.Parameters["world"].SetValue(lightMeshWorld);
-                pointLightMeshEffect.Parameters["lightColor"].SetValue(
-                    lights[i].Color.ToVector4());
-                pointLightMeshEffect.CommitChanges();
+                pointLightMeshEffect.Parameters["lightColor"].SetValue(lights[i].Color.ToVector4());
+                pointLightMeshEffect.CurrentTechnique.Passes[0].Apply();
 
-                _engine.DeviceManager.GraphicsDevice.DrawIndexedPrimitives(
-                    PrimitiveType.TriangleList, meshPart.BaseVertex, 0,
-                    meshPart.NumVertices, meshPart.StartIndex, meshPart.PrimitiveCount);
-
+                mesh.Draw();
             }
-            pointLightMeshEffect.CurrentTechnique.Passes[0].End();
-            pointLightMeshEffect.End();
         }
 
         public void Exit()

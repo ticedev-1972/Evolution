@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Configuration;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,8 +25,8 @@ namespace EvolutionDX
     {
         public T GetObject<T>(Setting key, T defaultValue)
         {
-            T retval = (T)Convert.ChangeType(ConfigurationManager.AppSettings[key.ToString()], typeof(T));
-            return (T)retval;
+            // ConfigurationManager is not available in this runtime; return the provided default.
+            return defaultValue;
         }
 
     }

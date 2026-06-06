@@ -2,8 +2,25 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <DefineConstants>USE_BULLET</DefineConstants>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BulletSharp" Version="0.11.1" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="PhysXAdapter.cs" />
+    <Compile Remove="PhysXAdapter2.cs" />
+  </ItemGroup>
 
+  <Target Name="CopyBulletNative" AfterTargets="Build">
+    <ItemGroup>
+      <BulletNative Include="$(UserProfile)\.nuget\packages\bulletsharp\0.11.1\build\net40-client\libbulletc-windows-x64.dll" />
+      </ItemGroup>
+      <Copy SourceFiles="@(BulletNative)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+      <Copy SourceFiles="@(BulletNative)" DestinationFiles="@(BulletNative->'$(OutputPath)libbulletc.dll')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

@@ -63,7 +63,7 @@ namespace EvolutionDX
             // technique on the XBox 360, but typically less so on a    //
             // PC.                                                      //
             //////////////////////////////////////////////////////////////
-            effectInstance = baseEffect.Clone(device);
+            effectInstance = baseEffect.Clone();
             effectInstance.CurrentTechnique =
                 effectInstance.Techniques[0];
             device = graphicsDevice;
@@ -243,64 +243,11 @@ namespace EvolutionDX
         //public void DrawModelWithMaterial(Model model, ref Matrix world)
         public void DrawModelWithMaterial(ModelMesh mesh, ref Matrix world)
         {
-            /*
-            if (model == null)
-            {
-                throw new ArgumentNullException("model");
-            }
-            */
-
-            // our sample meshes only contain a single part, so we don't need to bother
-            // looping over the ModelMesh and ModelMeshPart collections. If the meshes
-            // were more complex, we would repeat all the following code for each part
-            
-            //ModelMesh mesh = model.Meshes[0];
-
-            ModelMeshPart meshPart = mesh.MeshParts[0];
-
-            // set the vertex source to the mesh's vertex buffer
-            device.Vertices[0].SetSource(
-                mesh.VertexBuffer, meshPart.StreamOffset, meshPart.VertexStride);
-
-            // set the vertex declaration
-            device.VertexDeclaration = meshPart.VertexDeclaration;
-
-            // set the current index buffer to the sample mesh's index buffer
-            device.Indices = mesh.IndexBuffer;
-
-            //set the world parameter of this instance of the model
+            // Simplified MonoGame-compatible draw: set world parameter, apply pass, and draw the mesh.
             effectInstance.Parameters["world"].SetValue(world);
-
-            //////////////////////////////////////////////////////////////
-            // Example 2.2                                              //
-            //                                                          //
-            // On Effect Instance.Begin(), the effect states are        //
-            // applied to the device.  This can be an expensive call    //
-            // if there are lots of paramters in a given scene.         //
-            // Aggressive optimization can yeild decent gains here,     //
-            // particularly on PC hardware, but for clarity, this       //
-            // sample is using Effect Pools which will re-set shared    //
-            // paramters each time, even if they do not change between  //
-            // effect instances.                                        //
-            //////////////////////////////////////////////////////////////
-            effectInstance.Begin(SaveStateMode.None);
-
-            // EffectPass.Begin will update the device to
-            // begin using the state information defined in the current pass
-            effectInstance.CurrentTechnique.Passes[0].Begin();
-
-            // sampleMesh contains all of the information required to draw
-            // the current mesh
-            device.DrawIndexedPrimitives(
-                PrimitiveType.TriangleList, meshPart.BaseVertex, 0,
-                meshPart.NumVertices, meshPart.StartIndex, meshPart.PrimitiveCount);
-
-            // EffectPass.End must be called when the effect is no longer needed
-            effectInstance.CurrentTechnique.Passes[0].End();
-
-            // likewise, Effect.End will end the current technique
-            effectInstance.End();
-
+            var pass = effectInstance.CurrentTechnique.Passes[0];
+            pass.Apply();
+            mesh.Draw();
         }
         #endregion
     }

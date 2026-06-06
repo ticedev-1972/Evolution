@@ -4,72 +4,11 @@
 	<TargetFramework>net10.0</TargetFramework>
     <RootNamespace>EvolutionDX</RootNamespace>
     <AssemblyName>EvolutionDX</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>USE_BULLET</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.Xna.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Avatar, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=MSIL">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Game, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.GamerServices, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=MSIL">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Graphics, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=x86">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Input.Touch, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=MSIL">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Net, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=MSIL">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Storage, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=MSIL">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Video, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=MSIL">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Microsoft.Xna.Framework.Xact, Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553, processorArchitecture=x86">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="mscorlib">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="StillDesign.PhysX.Net, Version=0.10.2.0, Culture=neutral, PublicKeyToken=221f46dbfd06dc01, processorArchitecture=x86">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\PhysX.Net 0.10.2.0\References\Release\XNA 3.0\StillDesign.PhysX.Net.dll</HintPath>
-    </Reference>
-    <Reference Include="System">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="System.configuration" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="System.Core">
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="System.Xml.Linq">
-      <Private>False</Private>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Cell.cs" />
-    <Compile Include="Environment.cs" />
-    <Compile Include="EvoUtil.cs" />
-    <Compile Include="IEvolutionActor.cs" />
-    <Compile Include="LoadPhysics.cs" />
-    <Compile Include="Material.cs" />
-    <Compile Include="PointLight.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Program.cs" />
-    <Compile Include="Evolution.cs" />
-    <Compile Include="Settings.cs" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Game.ico" />
@@ -77,18 +16,20 @@
     <Content Include="To Do.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Engine\Engine.csproj">
+    <ProjectReference Include="..\Engine\Engine.csproj">
       <Project>{D126F9D4-66BB-403B-B4B6-18C3546BEDF8}</Project>
       <Name>Engine</Name>
-    </ProjectReference>
-    <ProjectReference Include="Content\EvolutionContent.contentproj">
-      <Project>{0BC778E7-CEED-44A2-B97C-57A87EB9944B}</Project>
-      <Name>EvolutionContent %28Content%29</Name>
-      <XnaReferenceType>Content</XnaReferenceType>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
     <None Include="EvolutionDX.config" />
   </ItemGroup>
+  <Target Name="CopyBulletNative" AfterTargets="Build">
+    <ItemGroup>
+      <BulletNative Include="$(UserProfile)\.nuget\packages\bulletsharp\0.11.1\build\net40-client\libbulletc-windows-x64.dll" />
+      </ItemGroup>
+      <Copy SourceFiles="@(BulletNative)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+      <Copy SourceFiles="@(BulletNative)" DestinationFiles="@(BulletNative->'$(OutputPath)libbulletc.dll')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

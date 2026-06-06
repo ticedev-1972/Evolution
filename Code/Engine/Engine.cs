@@ -4,13 +4,11 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework.GamerServices;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework.Net;
-using Microsoft.Xna.Framework.Storage;
 
 using StillDesign.PhysX;
+using EnginePhysics;
 
 namespace StillDesign
 {
@@ -26,6 +24,10 @@ namespace StillDesign
 		private Core _core;
 		private Scene _scene;
 
+		private BulletAdapter _bulletAdapter;
+
+		public BulletAdapter Adapter => _bulletAdapter;
+
 		public Engine( Game game )
 		{
 			_game = game;
@@ -34,7 +36,7 @@ namespace StillDesign
 
 		public void Initalize()
 		{      
-			_visualizationEffect = new BasicEffect( this.Device, null );
+			_visualizationEffect = new BasicEffect(this.Device);
 			_visualizationEffect.VertexColorEnabled = true;
            
 			//
@@ -60,7 +62,12 @@ namespace StillDesign
 
 			_scene = _core.CreateScene( sceneDesc );
 
-			_camera = new Camera( this );
+#if USE_BULLET
+				_bulletAdapter = new BulletAdapter();
+				_bulletAdapter.Initialize(sceneDesc.Gravity);
+#endif
+
+				_camera = new Camera( this );
 
 			HardwareVersion ver = Core.HardwareVersion;
 
@@ -71,10 +78,14 @@ namespace StillDesign
 		public void Update( GameTime gameTime )
 		{
 			// Update Physics
+#if USE_BULLET
+			_bulletAdapter?.StepSimulation((float)gameTime.ElapsedGameTime.TotalMilliseconds / 1000.0f);
+#else
 			_scene.Simulate( (float)gameTime.ElapsedGameTime.TotalMilliseconds / 1000.0f );
 			//_scene.Simulate( 1.0f / 60.0f );
 			_scene.FlushStream();
 			_scene.FetchResults( SimulationStatus.RigidBodyFinished, true );
+#endif
 
 			_camera.Update( gameTime );
 		}
@@ -84,7 +95,6 @@ namespace StillDesign
 		{
 			//this.Device.Clear( Color.LightBlue );
 
-			this.Device.VertexDeclaration = new VertexDeclaration( this.Device, VertexPositionColor.VertexElements );
 
 			_visualizationEffect.World = Matrix.Identity;
 			_visualizationEffect.View = _camera.View;
@@ -92,11 +102,9 @@ namespace StillDesign
 
 			DebugRenderable data = _scene.GetDebugRenderable();
 
-			_visualizationEffect.Begin();
-
-				foreach( EffectPass pass in _visualizationEffect.CurrentTechnique.Passes )
+			foreach( EffectPass pass in _visualizationEffect.CurrentTechnique.Passes )
 				{
-					pass.Begin();
+					pass.Apply();
 
 						if( data.PointCount > 0 )
 						{
@@ -138,10 +146,10 @@ namespace StillDesign
 							this.Device.DrawUserPrimitives<VertexPositionColor>( PrimitiveType.TriangleList, vertices, 0, triangles.Length );
 						}
 
-					pass.End();
+					// pass.End(); (no-op, using Apply())
 				}
 
-			_visualizationEffect.End();
+			// _visualizationEffect.End(); (no-op)
 		}
 
 		private Color Int32ToColor( int color )

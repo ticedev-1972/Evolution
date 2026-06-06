@@ -119,7 +119,7 @@ Switch to QUESTION MODE and ask:
 - Are original assets available and built?
 - Which PhysX features are actively used (rigid bodies, joints, triggers)?
 
-Do not guess when migration impact is unclear.
+Do not guess when migration impact is unclear. Use skill /grill-me for detailed questioning to fill in gaps before proceeding.
 
 ---
 

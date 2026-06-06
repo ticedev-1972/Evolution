@@ -1,0 +1,35 @@
+﻿dotnet : Unhandled exception. Microsoft.Xna.Framework.Content.ContentLoadException: The content file was not found.
+At line:2 char:83
++ ... tion\logs"; dotnet run --project "D:\Documents\Projetcs\Evolution\Cod ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unhandled excep... was not found.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ ---> System.IO.FileNotFoundException: Content\cell.xnb
+ ---> System.IO.DirectoryNotFoundException: Could not find a part of the path 'D:\Documents\Projetcs\Evolution\Code\Evo
+lution\bin\Debug\net10.0\Content\cell.xnb'.
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShar
+e share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare shar
+e, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, F
+ileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShar
+e share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.File.OpenRead(String path)
+   at Microsoft.Xna.Framework.TitleContainer.PlatformOpenStream(String safeName)
+   at Microsoft.Xna.Framework.TitleContainer.OpenStream(String name)
+   at Microsoft.Xna.Framework.TitleContainer.OpenStream(String name)
+   at Microsoft.Xna.Framework.Content.ContentManager.OpenStream(String assetName)
+   --- End of inner exception stack trace ---
+   at Microsoft.Xna.Framework.Content.ContentManager.OpenStream(String assetName)
+   at Microsoft.Xna.Framework.Content.ContentManager.ReadAsset[T](String assetName, Action`1 recordDisposableObject)
+   at Microsoft.Xna.Framework.Content.ContentManager.Load[T](String assetName)
+   at EvolutionDX.Environment.LoadContent() in d:\Documents\Projetcs\Evolution\Code\Evolution\Environment.cs:line 79
+   at EvolutionDX.Evolution.LoadContent() in d:\Documents\Projetcs\Evolution\Code\Evolution\Evolution.cs:line 84
+   at Microsoft.Xna.Framework.Game.Initialize()
+   at EvolutionDX.Evolution.Initialize() in d:\Documents\Projetcs\Evolution\Code\Evolution\Evolution.cs:line 63
+   at Microsoft.Xna.Framework.Game.DoInitialize()
+   at Microsoft.Xna.Framework.Game.Run(GameRunBehavior runBehavior)
+   at Microsoft.Xna.Framework.Game.Run()
+   at EvolutionDX.Program.Main(String[] args) in d:\Documents\Projetcs\Evolution\Code\Evolution\Program.cs:line 14
